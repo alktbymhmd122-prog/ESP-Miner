@@ -955,3 +955,40 @@ bool nvs_config_has_key(NvsConfigKey key)
     return result;
 }
 
+
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include "tasks/stratum_v2_client.h"
+
+static aligned_mining_job_t s_job_pool[2];
+static volatile int s_active_job_idx = 0;
+
+static inline void stage_next_job(const aligned_mining_job_t *incoming_job)
+{
+    int next_idx = (s_active_job_idx == 0) ? 1 : 0;
+    s_job_pool[next_idx] = *incoming_job;
+    __atomic_store_n(&s_active_job_idx, next_idx, __ATOMIC_RELEASE);
+}
+
+static inline const aligned_mining_job_t* get_active_job(void)
+{
+    int idx = __atomic_load_n(&s_active_job_idx, __ATOMIC_ACQUIRE);
+    return &s_job_pool[idx];
+}
+
+static void configure_stratum_socket(int sock)
+{
+    int nodelay = 1;
+    setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, &nodelay, sizeof(nodelay));
+
+    int keepalive = 1;
+    int keepidle  = 30;
+    int keepintvl = 10;
+    int keepcnt   = 3;
+
+    setsockopt(sock, SOL_SOCKET, SO_KEEPALIVE, &keepalive, sizeof(keepalive));
+    setsockopt(sock, IPPROTO_TCP, TCP_KEEPIDLE, &keepidle, sizeof(keepidle));
+    setsockopt(sock, IPPROTO_TCP, TCP_KEEPINTVL, &keepintvl, sizeof(keepintvl));
+    setsockopt(sock, IPPROTO_TCP, TCP_KEEPCNT, &keepcnt, sizeof(keepcnt));
+}

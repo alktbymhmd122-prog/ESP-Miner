@@ -1,22 +1,35 @@
 #ifndef STRATUM_V2_CLIENT_H_
 #define STRATUM_V2_CLIENT_H_
 
-#include <stdbool.h>
 #include <stdint.h>
-#include "esp_err.h"
-#include "asic_job.h"
+#include <stdbool.h>
 
-typedef struct GlobalState GlobalState;
+typedef enum {
+    STRATUM_PROTO_AUTO = 0,
+    STRATUM_PROTO_V1   = 1,
+    STRATUM_PROTO_V2   = 2
+} stratum_proto_mode_t;
 
-// Run the Stratum V2 client loop for pool_idx until disconnect, ASIC pause, or reconnect requested.
-esp_err_t stratum_v2_run(GlobalState *GLOBAL_STATE, uint16_t pool_idx);
+typedef struct {
+    const char *host;
+    uint16_t port;
+    const char *user;
+    const char *pass;
+    const char *sv2_authority_key;
+    stratum_proto_mode_t proto_mode;
+} pool_target_t;
 
-void stratum_v2_close_connection(GlobalState *GLOBAL_STATE, uint16_t pool_idx);
-void stratum_v2_abort_connection(uint16_t pool_idx);
-int stratum_v2_submit_share(GlobalState *GLOBAL_STATE, const asic_job_t *active_job,
-                            uint32_t nonce, uint32_t rolled_version, uint64_t *sent_time_us);
+typedef struct __attribute__((aligned(4))) {
+    uint32_t version;
+    uint32_t nbits;
+    uint32_t ntime;
+    uint8_t  prev_block_hash[32];
+    uint8_t  merkle_root[32];
+    uint8_t  job_id[32];
+    bool     clean_jobs;
+    uint8_t  pad[3];
+} aligned_mining_job_t;
 
-struct stratum_driver;
-extern const struct stratum_driver g_stratum_v2_driver;
+extern void *g_stratum_v2_driver;
 
 #endif // STRATUM_V2_CLIENT_H_
