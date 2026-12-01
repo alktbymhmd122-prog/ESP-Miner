@@ -1,3 +1,4 @@
+#include "stratum_driver.h"
 #ifndef STRATUM_V2_CLIENT_H_
 #define STRATUM_V2_CLIENT_H_
 
@@ -30,7 +31,7 @@ typedef struct __attribute__((aligned(4))) {
     uint8_t  pad[3];
 } aligned_mining_job_t;
 
-extern void *g_stratum_v2_driver;
+extern const stratum_driver_t g_stratum_v2_driver;
 
 #endif // STRATUM_V2_CLIENT_H_
 
