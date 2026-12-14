@@ -33,8 +33,6 @@ typedef struct __attribute__((aligned(4))) {
 
 extern const stratum_driver_t g_stratum_v2_driver;
 
-#endif // STRATUM_V2_CLIENT_H_
-
 typedef enum {
     STRATUM_MODE_AUTO = 0,
     STRATUM_MODE_V1_ONLY = 1,
@@ -51,3 +49,5 @@ static inline stratum_dual_mode_t resolve_stratum_mode(stratum_proto_mode_t prot
     }
     return STRATUM_MODE_AUTO;
 }
+
+#endif // STRATUM_V2_CLIENT_H_
